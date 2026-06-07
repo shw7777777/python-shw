@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>教师面板 - {{ session.name }}</h3>
+<a href="/logout" class="btn btn-sm btn-secondary mb-3">退出</a>
+
+<!-- 录入成绩表单 -->
+<div class="card mb-4">
+    <div class="card-header">录入成绩</div>
+    <div class="card-body">
+        <form class="row g-2" method="post" action="/add_grade">
+            <div class="col-md-3">
+                <select class="form-control" name="student_id" required>
+                    <option value="">选择学生</option>
+                    {% for s in students %}
+                    <option value="{{ s.id }}">{{ s.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select class="form-control" name="course_id" required>
+                    <option value="">选择课程</option>
+                    {% for c in courses %}
+                    <option value="{{ c.id }}">{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <input class="form-control" name="score" placeholder="成绩" step="0.1" required>
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-primary w-100">录入成绩</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 成绩列表 -->
+<div class="card">
+    <div class="card-header">成绩列表</div>
+    <div class="card-body">
+        <table class="table table-striped">
+            <thead><tr><th>学生ID</th><th>课程ID</th><th>成绩</th></tr></thead>
+            <tbody>
+                {% for g in grades %}
+                <tr>
+                    <td>{{ g.student_id }}</td>
+                    <td>{{ g.course_id }}</td>
+                    <td>{{ g.score }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

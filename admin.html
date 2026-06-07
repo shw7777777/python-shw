@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>管理员面板 - {{ session.name }}</h3>
+<a href="/logout" class="btn btn-sm btn-secondary mb-3">退出</a>
+
+<div class="row">
+    <!-- 左侧：用户管理 -->
+    <div class="col-md-6">
+        <!-- 添加用户表单 -->
+        <div class="card mb-4">
+            <div class="card-header">添加用户</div>
+            <div class="card-body">
+                <form class="row g-2" method="post" action="/add_user">
+                    <div class="col"><input class="form-control" name="username" placeholder="账号" required></div>
+                    <div class="col"><input class="form-control" name="password" placeholder="密码" required></div>
+                    <div class="col">
+                        <select class="form-control" name="role">
+                            <option value="student">学生</option>
+                            <option value="teacher">教师</option>
+                        </select>
+                    </div>
+                    <div class="col"><input class="form-control" name="name" placeholder="姓名" required></div>
+                    <div class="col"><button class="btn btn-success">添加</button></div>
+                </form>
+            </div>
+        </div>
+
+        <!-- 用户列表 -->
+        <div class="card">
+            <div class="card-header">用户列表</div>
+            <div class="card-body">
+                <table class="table table-bordered">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>账号</th>
+                            <th>姓名</th>
+                            <th>角色</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr>
+                            <td>{{ u.id }}</td>
+                            <td>{{ u.username }}</td>
+                            <td>{{ u.name }}</td>
+                            <td>
+                                {% if u.role == 'admin' %}
+                                    <span class="badge bg-danger">管理员</span>
+                                {% elif u.role == 'teacher' %}
+                                    <span class="badge bg-primary">教师</span>
+                                {% elif u.role == 'student' %}
+                                    <span class="badge bg-success">学生</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <form action="{{ url_for('delete_user', user_id=u.id) }}" method="POST" style="display:inline;">
+                                    <button type="submit" class="btn btn-sm btn-danger"
+                                            onclick="return confirm('确定要删除用户 {{ u.name }} 吗？');">
+                                        删除
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 右侧：课程管理 -->
+    <div class="col-md-6">
+        <!-- 添加课程表单 -->
+        <div class="card mb-4">
+            <div class="card-header">添加课程</div>
+            <div class="card-body">
+                <form class="row g-2" method="post" action="/add_course">
+                    <div class="col">
+                        <input class="form-control" name="course_name" placeholder="课程名称" required>
+                    </div>
+                    <div class="col">
+                        <select class="form-control" name="teacher_id" required>
+                            <option value="">选择任课教师</option>
+                            {% for t in teachers %}
+                            <option value="{{ t.id }}">{{ t.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col">
+                        <button class="btn btn-primary">添加课程</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- 课程列表 -->
+        <div class="card">
+            <div class="card-header">课程列表</div>
+            <div class="card-body">
+                <table class="table table-bordered">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>课程名称</th>
+                            <th>任课教师</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for course, teacher in courses %}
+                        <tr>
+                            <td>{{ course.id }}</td>
+                            <td>{{ course.name }}</td>
+                            <td>{{ teacher.name }}</td>
+                            <td>
+                                <form action="{{ url_for('delete_course', course_id=course.id) }}" method="POST" style="display:inline;">
+                                    <button type="submit" class="btn btn-sm btn-danger"
+                                            onclick="return confirm('确定要删除课程 {{ course.name }} 吗？');">
+                                        删除
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
